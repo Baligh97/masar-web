@@ -39,6 +39,26 @@ class MasarApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           theme: buildTheme(),
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            if (mq.size.width <= 520) return child!;
+            return ColoredBox(
+              color: const Color(0xFF0A2E4D),
+              child: Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: SizedBox(
+                    width: 430,
+                    height: mq.size.height,
+                    child: MediaQuery(
+                      data: mq.copyWith(size: Size(430, mq.size.height)),
+                      child: child!,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
           home: demo == null || demo == 'splash' ? const SplashScreen() : demoScreen(demo!, state),
         ),
       ),
