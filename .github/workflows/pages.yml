@@ -1,4 +1,4 @@
-name: Deploy web to GitHub Pages
+name: Build web for Netlify
 on:
   workflow_dispatch:
   push:
@@ -6,11 +6,9 @@ on:
     paths-ignore:
       - '.github/workflows/ios-build.yml'
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
-  group: pages
+  group: web-build
   cancel-in-progress: true
 jobs:
   build:
@@ -21,16 +19,10 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
-      - run: flutter build web --release --base-href /masar-web/
-      - uses: actions/upload-pages-artifact@v3
+      - run: flutter build web --release
+      - uses: peaceiris/actions-gh-pages@v4
         with:
-          path: build/web
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: build/web
+          publish_branch: web-build
+          force_orphan: true
