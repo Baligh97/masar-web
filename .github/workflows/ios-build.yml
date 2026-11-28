@@ -1,0 +1,28 @@
+# بناء نسخة iPhone (IPA) سحابياً على جهاز macOS من GitHub مجاناً
+# الاستخدام: ارفعي المشروع إلى مستودع GitHub ثم من تبويب Actions شغّلي "Build iOS IPA"
+# الناتج: ملف masar-unsigned.ipa في قسم Artifacts، يُثبَّت على الآيفون عبر Sideloadly أو AltStore بحساب Apple ID
+name: Build iOS IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build ios --release --no-codesign
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -qr masar-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: masar-ios-ipa
+          path: masar-unsigned.ipa
